@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RingkasKuliah</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f5f1;color:#17231d;line-height:1.6}
+main{max-width:720px;margin:auto;padding:32px 16px}h1{margin:0;font-size:2rem;color:#14563a}
+.card{background:#fff;border:1px solid #d9e0da;border-radius:14px;padding:20px;margin-top:20px}
+label{display:block;font-weight:600;margin-bottom:6px}
+textarea,select,button{width:100%;font:inherit;border-radius:8px;padding:12px;border:1px solid #b9c5bd}
+textarea{min-height:220px;resize:vertical}button{background:#14563a;color:#fff;border:0;margin-top:14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}#hasil{white-space:pre-wrap;overflow-wrap:anywhere}small,footer{color:#5b6b61}footer{margin-top:24px;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>RingkasKuliah</h1>
+<p>Tempel materi kuliah, pilih bantuan, lalu biarkan AI bekerja.</p>
+<div class="card">
+<label for="materi">Materi kuliah</label>
+<textarea id="materi" maxlength="8000" placeholder="Tempel materi di sini (minimal 30 karakter)"></textarea>
+<small id="hitung">0 / 8000</small>
+<label for="mode" style="margin-top:12px">Jenis bantuan</label>
+<select id="mode"><option value="ringkas">Ringkasan dan poin penting</option><option value="soal">Soal latihan</option><option value="jelaskan">Penjelasan sederhana</option></select>
+<button id="kirim">Proses dengan AI</button>
+</div>
+<div class="card"><label>Hasil</label><div id="hasil" aria-live="polite">Hasil akan muncul di sini.</div></div>
+<footer>Naufal Hafizh | 251011701151 | 03SIFE001. Jawaban AI bisa keliru, cocokkan dengan materi asli.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$("materi").oninput=()=>$("hitung").textContent=$("materi").value.length+" / 8000";
+$("kirim").onclick=async()=>{
+  const materi=$("materi").value.trim();
+  if(materi.length<30){$("hasil").textContent="Materi minimal 30 karakter.";return;}
+  $("kirim").disabled=true;$("hasil").textContent="AI sedang memproses...";
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({materi,mode:$("mode").value})});
+    const d=await r.json();
+    $("hasil").textContent=d.hasil||d.error;
+  }catch(e){$("hasil").textContent="Terjadi gangguan. Coba lagi.";}
+  $("kirim").disabled=false;
+};
+</script>
+</body>
+</html>
