@@ -1,47 +1,829 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RingkasKuliah</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RingkasKuliah — Study Workbench</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f3f5f1;color:#17231d;line-height:1.6}
-main{max-width:720px;margin:auto;padding:32px 16px}h1{margin:0;font-size:2rem;color:#14563a}
-.card{background:#fff;border:1px solid #d9e0da;border-radius:14px;padding:20px;margin-top:20px}
-label{display:block;font-weight:600;margin-bottom:6px}
-textarea,select,button{width:100%;font:inherit;border-radius:8px;padding:12px;border:1px solid #b9c5bd}
-textarea{min-height:220px;resize:vertical}button{background:#14563a;color:#fff;border:0;margin-top:14px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.6}#hasil{white-space:pre-wrap;overflow-wrap:anywhere}small,footer{color:#5b6b61}footer{margin-top:24px;font-size:.9rem}
+  :root {
+    --orange: #f15a26;
+    --orange-soft: #ff8a5c;
+    --orange-text: #ff9d77;
+    --rust: #8f3214;
+    --espresso: #35190f;
+    --bg: #1b1c19;
+    --surface: #262722;
+    --surface-glass: rgba(27, 28, 25, 0.82);
+    --border: #4a4b43;
+    --border-soft: rgba(255, 255, 255, 0.12);
+    --text: #f4efe6;
+    --muted: #b5b2a8;
+    --gold: #ffb347;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    color-scheme: dark;
+    background: var(--bg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    font: 400 14.5px/1.65 Poppins, system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 12% 0%, rgba(241, 90, 38, 0.45) 0%, transparent 45%),
+      linear-gradient(180deg, var(--orange) 0%, var(--rust) 18%, var(--espresso) 42%, var(--bg) 72%) fixed;
+  }
+
+  /* Topbar Minimalis */
+  header {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 22px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-text strong {
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-text small {
+    font-size: 0.7rem;
+    color: rgba(244, 239, 230, 0.78);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-ghost {
+    background: rgba(27, 28, 25, 0.65);
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 99px;
+    padding: 7px 14px;
+    font: 500 0.8rem/1 Poppins, sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--orange-soft);
+    background: rgba(27, 28, 25, 0.9);
+  }
+
+  .btn-ghost:active { transform: scale(0.97); }
+
+  /* Dual Studio Workbench */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 22px 24px;
+    display: grid;
+    grid-template-columns: minmax(320px, 430px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface-glass);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-soft);
+    border-radius: 24px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+    overflow: hidden;
+  }
+
+  /* Panel Kiri: Input Deck */
+  .deck {
+    padding: 20px;
+    position: sticky;
+    top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .deck-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .deck-title h1 {
+    margin: 0;
+    font: 500 1.45rem/1.25 Fraunces, Georgia, serif;
+    color: var(--text);
+  }
+
+  .deck-title p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Mode Selector Card */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .mode-grid input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mode-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 10px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    height: 100%;
+  }
+
+  .mode-card strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .mode-card span {
+    font-size: 0.67rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  .mode-grid input:checked + .mode-card {
+    background: var(--text);
+    border-color: var(--text);
+    transform: translateY(-1px);
+  }
+
+  .mode-grid input:checked + .mode-card strong {
+    color: var(--bg);
+  }
+
+  .mode-grid input:checked + .mode-card span {
+    color: var(--espresso);
+  }
+
+  .mode-grid input:focus-visible + .mode-card,
+  button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* Textarea Area */
+  .input-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-box:focus-within {
+    border-color: var(--orange-soft);
+    box-shadow: 0 0 0 3px rgba(241, 90, 38, 0.18);
+  }
+
+  .input-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sample-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--orange-text);
+    font: 500 0.74rem/1 Poppins, sans-serif;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  textarea {
+    width: 100%;
+    background: none;
+    border: 0;
+    outline: 0;
+    color: var(--text);
+    font: inherit;
+    resize: none;
+    min-height: 150px;
+    max-height: 300px;
+    line-height: 1.65;
+  }
+
+  textarea::placeholder { color: #8f8c82; }
+
+  .progress-wrap {
+    margin-top: 10px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--orange);
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+
+  .deck-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  #hitung {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  #hitung.kurang { color: var(--orange-text); }
+
+  #kirim {
+    background: var(--orange);
+    color: var(--bg);
+    border: 0;
+    border-radius: 14px;
+    padding: 11px 22px;
+    font: 600 0.88rem/1 Poppins, sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s, transform 0.15s, opacity 0.2s;
+  }
+
+  #kirim:hover:not(:disabled) { background: var(--orange-soft); }
+  #kirim:active:not(:disabled) { transform: scale(0.97); }
+  #kirim:disabled { opacity: 0.55; cursor: wait; }
+
+  /* Panel Kanan: Output Canvas */
+  .canvas {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .canvas-bar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(38, 39, 34, 0.45);
+  }
+
+  .canvas-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--orange-text);
+    font-weight: 600;
+  }
+
+  .history-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .h-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .h-pill.aktif {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+
+  .canvas-body {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Empty State Kreatif */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 18px;
+    gap: 12px;
+  }
+
+  .empty-glyph {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    border: 1px dashed var(--border);
+    background: rgba(38, 39, 34, 0.55);
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+  }
+
+  .empty-state h2 {
+    margin: 0;
+    font: 500 1.35rem/1.3 Fraunces, Georgia, serif;
+    color: var(--text);
+  }
+
+  .empty-state p {
+    margin: 0;
+    max-width: 380px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Dokumen Hasil */
+  .doc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .badge-mode {
+    background: rgba(241, 90, 38, 0.16);
+    border: 1px solid rgba(255, 138, 92, 0.35);
+    color: var(--orange-text);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .doc-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-small {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font: 500 0.76rem/1 Poppins, sans-serif;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-small:hover {
+    border-color: var(--orange-soft);
+    background: rgba(241, 90, 38, 0.12);
+  }
+
+  .source-preview {
+    background: rgba(38, 39, 34, 0.65);
+    border-left: 3px solid var(--orange);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    max-height: 76px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .doc-content {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.94rem;
+    line-height: 1.78;
+    color: var(--text);
+  }
+
+  /* Shimmer Loading */
+  .loading-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  .shimmer {
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #262722 25%, #3a3b34 50%, #262722 75%);
+    background-size: 200% 100%;
+    animation: slide 1.4s infinite linear;
+  }
+
+  .shimmer.w60 { width: 60%; }
+  .shimmer.w85 { width: 85%; }
+  .shimmer.w95 { width: 95%; }
+  .shimmer.w70 { width: 70%; }
+
+  @keyframes slide {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  footer {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 22px 18px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 880px) {
+    main {
+      grid-template-columns: 1fr;
+    }
+    .deck {
+      position: static;
+    }
+    .canvas {
+      min-height: 360px;
+    }
+  }
 </style>
 </head>
 <body>
+
+<header>
+  <a class="brand" href="#" onclick="event.preventDefault()">
+    <span class="logo-mark" aria-hidden="true">
+      <!-- Logo Minimalis: Lembaran materi yang terpotong diagonal menjadi inti ringkasan -->
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="3" width="16" height="18" rx="4" stroke="#f4efe6" stroke-width="1.8"/>
+        <path d="M8 9H16" stroke="#ff9d77" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M8 13H13.5" stroke="#f15a26" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="16" cy="15.5" r="2" fill="#f15a26"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong>RingkasKuliah</strong>
+      <small>Study Workbench</small>
+    </span>
+  </a>
+
+  <div class="top-actions">
+    <button class="btn-ghost" id="baru" type="button">Reset Sesi</button>
+  </div>
+</header>
+
 <main>
-<h1>RingkasKuliah</h1>
-<p>Tempel materi kuliah, pilih bantuan, lalu biarkan AI bekerja.</p>
-<div class="card">
-<label for="materi">Materi kuliah</label>
-<textarea id="materi" maxlength="8000" placeholder="Tempel materi di sini (minimal 30 karakter)"></textarea>
-<small id="hitung">0 / 8000</small>
-<label for="mode" style="margin-top:12px">Jenis bantuan</label>
-<select id="mode"><option value="ringkas">Ringkasan dan poin penting</option><option value="soal">Soal latihan</option><option value="jelaskan">Penjelasan sederhana</option></select>
-<button id="kirim">Proses dengan AI</button>
-</div>
-<div class="card"><label>Hasil</label><div id="hasil" aria-live="polite">Hasil akan muncul di sini.</div></div>
-<footer>Naufal Hafizh | 251011701151 | 03SIFE001. Jawaban AI bisa keliru, cocokkan dengan materi asli.</footer>
+  <!-- Panel Kiri: Input Deck -->
+  <section class="panel deck" aria-label="Panel input materi">
+    <div class="deck-title">
+      <h1>Mau mengolah materi apa?</h1>
+      <p>Pilih mode belajar, tempel teks materi, lalu proses di meja kerja sebelah kanan.</p>
+    </div>
+
+    <fieldset class="mode-grid">
+      <legend class="sr-only">Jenis bantuan</legend>
+      <label>
+        <input type="radio" name="mode" value="ringkas" checked>
+        <span class="mode-card">
+          <strong>Ringkas</strong>
+          <span>Poin inti padat</span>
+        </span>
+      </label>
+      <label>
+        <input type="radio" name="mode" value="soal">
+        <span class="mode-card">
+          <strong>Soal</strong>
+          <span>Latihan evaluasi</span>
+        </span>
+      </label>
+      <label>
+        <input type="radio" name="mode" value="jelaskan">
+        <span class="mode-card">
+          <strong>Jelaskan</strong>
+          <span>Bahasa simpel</span>
+        </span>
+      </label>
+    </fieldset>
+
+    <div class="input-box">
+      <div class="input-header">
+        <span>Materi kuliah</span>
+        <button class="sample-link" id="contoh" type="button">Isi contoh materi</button>
+      </div>
+      <textarea id="materi" maxlength="8000" aria-label="Materi kuliah" placeholder="Tempel potongan slide, catatan dosen, atau paragraf buku di sini (minimal 30 karakter)..."></textarea>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-bar" id="pbar"></div>
+      </div>
+    </div>
+
+    <div class="deck-footer">
+      <span id="hitung">0 / 8000</span>
+      <button id="kirim" type="button">Proses <span>→</span></button>
+    </div>
+  </section>
+
+  <!-- Panel Kanan: Output Canvas -->
+  <section class="panel canvas" aria-live="polite" aria-label="Hasil olahan materi">
+    <div class="canvas-bar">
+      <span class="canvas-label">Lembar Hasil</span>
+      <div class="history-pills" id="riwayat"></div>
+    </div>
+
+    <div class="canvas-body" id="hasilArea">
+      <div class="empty-state">
+        <div class="empty-glyph" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="3" width="16" height="18" rx="4" stroke="#b5b2a8" stroke-width="1.6"/>
+            <path d="M8 9H16M8 13H13" stroke="#ff9d77" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="16" cy="15.5" r="2" fill="#f15a26"/>
+          </svg>
+        </div>
+        <h2>Meja kerjamu masih kosong</h2>
+        <p>Masukkan materi di panel kiri lalu tekan <strong>Proses</strong>. Hasilnya akan tampil rapi sebagai lembar belajar di sini.</p>
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer>Naufal Hafizh, 251011701151, 03SIFE001. Jawaban AI bisa keliru, cocokkan dengan materi asli.</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-$("materi").oninput=()=>$("hitung").textContent=$("materi").value.length+" / 8000";
-$("kirim").onclick=async()=>{
-  const materi=$("materi").value.trim();
-  if(materi.length<30){$("hasil").textContent="Materi minimal 30 karakter.";return;}
-  $("kirim").disabled=true;$("hasil").textContent="AI sedang memproses...";
-  try{
-    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({materi,mode:$("mode").value})});
-    const d=await r.json();
-    $("hasil").textContent=d.hasil||d.error;
-  }catch(e){$("hasil").textContent="Terjadi gangguan. Coba lagi.";}
-  $("kirim").disabled=false;
+const $ = id => document.getElementById(id);
+const m = $("materi");
+const riwayatData = [];
+let aktifIdx = -1;
+
+const el = (tag, cls, teks) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (teks !== undefined) e.textContent = teks;
+  return e;
 };
+
+const atur = () => {
+  const len = m.value.length;
+  $("hitung").textContent = len + " / 8000";
+  $("hitung").className = len > 0 && len < 30 ? "kurang" : "";
+  const pct = Math.min(100, (len / 30) * 100);
+  const bar = $("pbar");
+  bar.style.width = (len === 0 ? 0 : Math.max(8, pct)) + "%";
+  bar.style.background = len >= 30 ? "#f4efe6" : "#f15a26";
+  m.style.height = "auto";
+  m.style.height = Math.min(300, Math.max(150, m.scrollHeight)) + "px";
+};
+
+m.oninput = atur;
+
+m.onkeydown = e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.isComposing) {
+    e.preventDefault();
+    kirim();
+  }
+};
+
+$("contoh").onclick = () => {
+  m.value = "Big Data adalah kumpulan data bervolume besar, bertambah cepat, dan beragam bentuknya sehingga sulit diolah dengan alat biasa. Ciri utamanya dikenal sebagai 3V: volume, velocity, dan variety.";
+  atur();
+  m.focus();
+};
+
+function renderEmpty() {
+  const area = $("hasilArea");
+  area.textContent = "";
+  const empty = el("div", "empty-state");
+  empty.innerHTML = `
+    <div class="empty-glyph" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="3" width="16" height="18" rx="4" stroke="#b5b2a8" stroke-width="1.6"/>
+        <path d="M8 9H16M8 13H13" stroke="#ff9d77" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="16" cy="15.5" r="2" fill="#f15a26"/>
+      </svg>
+    </div>
+    <h2>Meja kerjamu masih kosong</h2>
+    <p>Masukkan materi di panel kiri lalu tekan <strong>Proses</strong>. Hasilnya akan tampil rapi sebagai lembar belajar di sini.</p>
+  `;
+  area.append(empty);
+}
+
+function renderRiwayatPills() {
+  const box = $("riwayat");
+  box.textContent = "";
+  riwayatData.forEach((item, idx) => {
+    const b = el("button", "h-pill" + (idx === aktifIdx ? " aktif" : ""), `${idx + 1}. ${item.label}`);
+    b.type = "button";
+    b.onclick = () => {
+      aktifIdx = idx;
+      renderRiwayatPills();
+      renderDoc(item);
+    };
+    box.append(b);
+  });
+}
+
+function renderDoc(item) {
+  const area = $("hasilArea");
+  area.textContent = "";
+  const card = el("article", "doc-card");
+
+  const meta = el("div", "doc-meta");
+  meta.append(el("span", "badge-mode", item.label));
+
+  const actions = el("div", "doc-actions");
+  const btnSalin = el("button", "btn-small", "Salin hasil");
+  btnSalin.type = "button";
+  btnSalin.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(item.hasil);
+      btnSalin.textContent = "Tersalin";
+      setTimeout(() => btnSalin.textContent = "Salin hasil", 1600);
+    } catch {
+      btnSalin.textContent = "Gagal";
+    }
+  };
+  actions.append(btnSalin);
+  meta.append(actions);
+
+  const src = el("div", "source-preview", item.materi);
+  const content = el("div", "doc-content", item.hasil);
+
+  card.append(meta, src, content);
+  area.append(card);
+}
+
+$("baru").onclick = () => {
+  if ($("kirim").disabled) return;
+  riwayatData.length = 0;
+  aktifIdx = -1;
+  m.value = "";
+  atur();
+  renderRiwayatPills();
+  renderEmpty();
+};
+
+async function kirim() {
+  const materi = m.value.trim();
+  if ($("kirim").disabled) return;
+  if (materi.length < 30) {
+    $("hitung").textContent = "Minimal 30 karakter";
+    $("hitung").className = "kurang";
+    m.focus();
+    return;
+  }
+
+  const pilih = document.querySelector("input[name=mode]:checked");
+  const label = pilih.nextElementSibling.querySelector("strong").textContent;
+  const area = $("hasilArea");
+
+  area.textContent = "";
+  const loading = el("div", "doc-card");
+  loading.append(el("span", "badge-mode", "Menyusun " + label + "..."));
+  const stack = el("div", "loading-stack");
+  stack.append(
+    el("div", "shimmer w95"),
+    el("div", "shimmer w85"),
+    el("div", "shimmer w70"),
+    el("div", "shimmer w60")
+  );
+  loading.append(stack);
+  area.append(loading);
+
+  $("kirim").disabled = true;
+
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ materi, mode: pilih.value })
+    });
+    const d = await r.json();
+    if (!d.hasil) throw new Error(d.error);
+
+    const item = { materi, label, hasil: d.hasil };
+    riwayatData.push(item);
+    aktifIdx = riwayatData.length - 1;
+    renderRiwayatPills();
+    renderDoc(item);
+    m.value = "";
+    atur();
+  } catch (e) {
+    area.textContent = "";
+    const errCard = el("div", "doc-card");
+    errCard.append(
+      el("span", "badge-mode", "Gagal memproses"),
+      el("div", "doc-content", (e.message || "Terjadi gangguan.") + " Silakan coba kirim ulang.")
+    );
+    area.append(errCard);
+  }
+
+  $("kirim").disabled = false;
+}
+
+$("kirim").onclick = kirim;
+atur();
 </script>
 </body>
 </html>
